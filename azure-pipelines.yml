@@ -1,0 +1,41 @@
+trigger:
+  - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  dockerHubServiceConnection: 'docker-hub-conn'
+  imageName: 'your-dockerhub-username/flask-demo'
+
+steps:
+
+  - task: UsePythonVersion@0
+    inputs:
+      versionSpec: '3.9'
+
+  - script: |
+      python -m pip install --upgrade pip
+      pip install -r requirements.txt
+    displayName: 'Install dependencies'
+
+  - script: |
+      pytest --maxfail=1 --disable-warnings -q
+    displayName: 'Run unit tests'
+
+  - task: Docker@2
+    inputs:
+      containerRegistry: $(dockerHubServiceConnection)
+      repository: $(imageName)
+      command: build
+      Dockerfile: '**/Dockerfile'
+      tags: |
+        $(Build.BuildId)
+
+  - task: Docker@2
+    inputs:
+      containerRegistry: $(dockerHubServiceConnection)
+      repository: $(imageName)
+      command: push
+      tags: |
+        $(Build.BuildId)
