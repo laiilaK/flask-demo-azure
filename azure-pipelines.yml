@@ -6,7 +6,7 @@ pool:
 
 variables:
   dockerHubServiceConnection: 'docker-hub-conn'
-  imageName: 'your-dockerhub-username/flask-demo'
+  imageName: 'theliky/flask-demo'
 
 steps:
 
